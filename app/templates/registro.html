@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block titulo %}Registro{% endblock %}
+{% block contenido %}
+<div class="row justify-content-center"><div class="col-md-5">
+  <div class="card p-4">
+    <h3 class="mb-4 text-center">Crear cuenta</h3>
+    <form method="post">
+      <div class="mb-3"><label class="form-label">Nombre</label>
+        <input name="nombre" class="form-control" value="{{ request.form.nombre }}" required autofocus></div>
+      <div class="mb-3"><label class="form-label">Correo</label>
+        <input type="email" name="correo" class="form-control" value="{{ request.form.correo }}" required></div>
+      <div class="mb-3"><label class="form-label">Contraseña</label>
+        <input type="password" name="clave" class="form-control" minlength="6" required></div>
+      <div class="mb-3"><label class="form-label">Confirmar contraseña</label>
+        <input type="password" name="confirmar" class="form-control" minlength="6" required></div>
+      <button class="btn btn-success w-100">Registrarme</button>
+    </form>
+    <p class="text-center mt-3 mb-0">¿Ya tienes cuenta? <a href="{{ url_for('login') }}">Inicia sesión</a></p>
+  </div>
+</div></div>
+{% endblock %}

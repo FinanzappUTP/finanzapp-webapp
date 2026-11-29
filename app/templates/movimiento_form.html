@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block contenido %}
+<div class="row justify-content-center"><div class="col-md-6">
+  <div class="card p-4">
+    <h3 class="mb-4">{{ titulo }}</h3>
+    <form method="post">
+      <div class="mb-3"><label class="form-label">Tipo</label>
+        <div>
+          <input type="radio" class="btn-check" name="tipo" id="t-ing" value="ingreso" {% if datos.tipo=='ingreso' %}checked{% endif %}>
+          <label class="btn btn-outline-success" for="t-ing">Ingreso</label>
+          <input type="radio" class="btn-check" name="tipo" id="t-gas" value="gasto" {% if datos.tipo=='gasto' %}checked{% endif %}>
+          <label class="btn btn-outline-danger" for="t-gas">Gasto</label>
+        </div></div>
+      <div class="mb-3"><label class="form-label">Monto (B/.)</label>
+        <input type="number" name="monto" step="0.01" min="0.01" class="form-control" value="{{ datos.monto or '' }}" required></div>
+      <div class="mb-3"><label class="form-label">Categoría</label>
+        <select name="categoria_id" id="categoria" class="form-select" required>
+          <option value="">Selecciona…</option>
+          {% for c in categorias %}<option value="{{ c.id }}" data-tipo="{{ c.tipo }}" {% if c.id == datos.categoria_id %}selected{% endif %}>{{ c.nombre }}</option>{% endfor %}
+        </select></div>
+      <div class="mb-3"><label class="form-label">Fecha</label>
+        <input type="date" name="fecha" class="form-control" value="{{ datos.fecha }}" required></div>
+      <div class="mb-3"><label class="form-label">Descripción (opcional)</label>
+        <input name="descripcion" maxlength="200" class="form-control" value="{{ datos.descripcion or '' }}"></div>
+      <div class="d-flex gap-2">
+        <button class="btn btn-success">Guardar</button>
+        <a href="{{ url_for('movimientos') }}" class="btn btn-secondary">Cancelar</a>
+      </div>
+    </form>
+  </div>
+</div></div>
+<script>
+  // Muestra solo las categorías del tipo seleccionado (ingreso o gasto)
+  function filtrar() {
+    const tipo = document.querySelector('input[name=tipo]:checked')?.value;
+    const sel = document.getElementById('categoria');
+    for (const o of sel.options) {
+      if (!o.dataset.tipo) continue;
+      o.hidden = o.dataset.tipo !== tipo;
+      if (o.hidden && o.selected) sel.value = '';
+    }
+  }
+  document.querySelectorAll('input[name=tipo]').forEach(r => r.addEventListener('change', filtrar));
+  filtrar();
+</script>
+{% endblock %}

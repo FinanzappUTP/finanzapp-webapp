@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block titulo %}Iniciar sesión{% endblock %}
+{% block contenido %}
+<div class="row justify-content-center"><div class="col-md-5">
+  <div class="card p-4">
+    <h3 class="mb-1 text-center"><i class="bi bi-wallet2 text-success"></i> FinanzApp</h3>
+    <p class="text-muted text-center mb-4">Control de finanzas personales</p>
+    <form method="post">
+      <div class="mb-3"><label class="form-label">Correo</label>
+        <input type="email" name="correo" class="form-control" required autofocus></div>
+      <div class="mb-3"><label class="form-label">Contraseña</label>
+        <input type="password" name="clave" class="form-control" required></div>
+      <button class="btn btn-success w-100">Iniciar sesión</button>
+    </form>
+    <p class="text-center mt-3 mb-0">¿No tienes cuenta? <a href="{{ url_for('registro') }}">Regístrate</a></p>
+  </div>
+</div></div>
+{% endblock %}

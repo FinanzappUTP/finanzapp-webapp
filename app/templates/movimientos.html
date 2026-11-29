@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block titulo %}Movimientos{% endblock %}
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3 class="mb-0">Mis movimientos</h3>
+  <a href="{{ url_for('nuevo_movimiento') }}" class="btn btn-success"><i class="bi bi-plus-lg"></i> Registrar movimiento</a>
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-md-4"><div class="card p-3"><div class="text-muted small">Ingresos del mes</div><div class="fs-4 monto-ingreso">{{ ingresos|dinero }}</div></div></div>
+  <div class="col-md-4"><div class="card p-3"><div class="text-muted small">Gastos del mes</div><div class="fs-4 monto-gasto">{{ gastos|dinero }}</div></div></div>
+  <div class="col-md-4"><div class="card p-3"><div class="text-muted small">Balance</div><div class="fs-4 fw-bold {{ 'monto-ingreso' if balance >= 0 else 'monto-gasto' }}">{{ balance|dinero }}</div></div></div>
+</div>
+<div class="card p-3 mb-3">
+  <form class="row g-2 align-items-end" method="get">
+    <div class="col-md-4"><label class="form-label small">Mes</label>
+      <input type="month" name="mes" class="form-control" value="{{ mes }}"></div>
+    <div class="col-md-5"><label class="form-label small">Categoría</label>
+      <select name="categoria_id" class="form-select">
+        <option value="">Todas</option>
+        {% for c in categorias %}<option value="{{ c.id }}" {% if c.id == categoria_id %}selected{% endif %}>{{ c.nombre }} ({{ c.tipo }})</option>{% endfor %}
+      </select></div>
+    <div class="col-md-3"><button class="btn btn-outline-success w-100"><i class="bi bi-funnel"></i> Filtrar</button></div>
+  </form>
+</div>
+<div class="card">
+  <table class="table table-hover mb-0 align-middle">
+    <thead class="table-light"><tr><th>Fecha</th><th>Tipo</th><th>Categoría</th><th>Descripción</th><th class="text-end">Monto</th><th class="text-end">Acciones</th></tr></thead>
+    <tbody>
+    {% for m in movimientos %}
+      <tr>
+        <td>{{ m.fecha }}</td>
+        <td><span class="badge {{ 'bg-success' if m.tipo=='ingreso' else 'bg-danger' }}">{{ m.tipo|capitalize }}</span></td>
+        <td>{{ m.categoria }}</td>
+        <td>{{ m.descripcion or '—' }}</td>
+        <td class="text-end {{ 'monto-ingreso' if m.tipo=='ingreso' else 'monto-gasto' }}">{{ '+' if m.tipo=='ingreso' else '−' }} {{ m.monto|dinero }}</td>
+        <td class="text-end">
+          <a href="{{ url_for('editar_movimiento', mov_id=m.id) }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i> Editar</a>
+          <form method="post" action="{{ url_for('eliminar_movimiento', mov_id=m.id) }}" class="d-inline" onsubmit="return confirm('¿Eliminar este movimiento?');">
+            <input type="hidden" name="mes" value="{{ mes }}">
+            <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i> Eliminar</button>
+          </form>
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="6" class="text-center text-muted py-4">No hay movimientos para este filtro.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
