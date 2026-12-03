@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block titulo %}Presupuestos{% endblock %}
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3 class="mb-0">Presupuestos del mes</h3>
+  <form method="get" class="d-flex gap-2">
+    <input type="month" name="mes" class="form-control" value="{{ mes }}">
+    <button class="btn btn-outline-success">Ver</button>
+  </form>
+</div>
+<p class="text-muted">Define un límite mensual para cada categoría de gasto. Si la categoría aún no tiene presupuesto se crea; si ya tiene, se actualiza.</p>
+<div class="card">
+  <table class="table align-middle mb-0">
+    <thead class="table-light"><tr><th>Categoría</th><th style="width:35%">Avance</th><th class="text-end">Gastado</th><th style="width:30%">Límite mensual (B/.)</th></tr></thead>
+    <tbody>
+    {% for f in filas %}
+      {% set p = f.presupuesto %}
+      <tr>
+        <td class="fw-semibold">{{ f.categoria.nombre }}</td>
+        <td>
+          {% if p %}
+            {% set pct = p.porcentaje %}
+            <div class="progress" style="height:18px">
+              <div class="progress-bar {{ 'bg-danger' if pct >= 100 else ('bg-warning' if pct >= 80 else 'bg-success') }}" style="width: {{ [pct, 100]|min }}%">{{ pct }} %</div>
+            </div>
+          {% else %}<span class="text-muted small">Sin presupuesto</span>{% endif %}
+        </td>
+        <td class="text-end">{{ (p.gastado if p else 0)|dinero }}</td>
+        <td>
+          <form method="post" class="d-flex gap-2">
+            <input type="hidden" name="mes" value="{{ mes }}">
+            <input type="hidden" name="categoria_id" value="{{ f.categoria.id }}">
+            <input type="hidden" name="presupuesto_id" value="{{ p.id if p else '' }}">
+            <input type="number" name="limite" step="0.01" min="0.01" class="form-control form-control-sm" value="{{ p.limite if p else '' }}" placeholder="0.00" required>
+            <button class="btn btn-sm {{ 'btn-outline-primary' if p else 'btn-success' }}">{{ 'Actualizar' if p else 'Crear' }}</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

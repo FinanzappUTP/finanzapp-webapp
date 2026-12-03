@@ -129,7 +129,7 @@ def create_app():
             if u and check_password_hash(u.password_hash, request.form.get("clave", "")):
                 login_user(u)
                 flash(f"Bienvenido, {u.nombre}.", "success")
-                return redirect(url_for("movimientos"))
+                return redirect(url_for("panel"))
             flash("Correo o contraseña incorrectos.", "danger")
         return render_template("login.html")
 
@@ -142,7 +142,7 @@ def create_app():
 
     @app.route("/")
     def inicio():
-        return redirect(url_for("movimientos" if current_user.is_authenticated else "login"))
+        return redirect(url_for("panel" if current_user.is_authenticated else "login"))
 
     # ---------- CU-04 Consultar y editar movimientos ----------
     @app.route("/movimientos")
@@ -249,12 +249,51 @@ def create_app():
             flash(str(e), "danger")
         return redirect(url_for("movimientos", mes=request.form.get("mes")))
 
-    # ---------- CU-05 y CU-06: próxima entrega ----------
-    @app.route("/presupuestos")
+    # ---------- CU-05 Definir presupuesto ----------
+    @app.route("/presupuestos", methods=["GET", "POST"])
+    @login_required
+    def presupuestos():
+        mes = request.values.get("mes") or date.today().strftime("%Y-%m")
+        if request.method == "POST":
+            try:
+                limite = Decimal(request.form.get("limite", "")).quantize(Decimal("0.01"))
+            except InvalidOperation:
+                limite = None
+            if limite is None or limite <= 0:
+                flash("El límite debe ser un número mayor que cero.", "danger")
+            else:
+                pres_id = request.form.get("presupuesto_id", type=int)
+                try:
+                    if pres_id:   # ya existe -> PUT (actualiza)
+                        api("PUT", f"/presupuestos/{pres_id}", json={"limite": str(limite)})
+                        flash("Presupuesto actualizado.", "success")
+                    else:         # no existe -> POST (crea)
+                        api("POST", "/presupuestos", json={"categoria_id": request.form.get("categoria_id", type=int),
+                                                           "mes": mes, "limite": str(limite)})
+                        flash("Presupuesto creado.", "success")
+                except ErrorAPI as e:
+                    flash(str(e), "danger")
+            return redirect(url_for("presupuestos", mes=mes))
+        try:
+            categorias = api("GET", "/categorias", params={"tipo": "gasto"})
+            existentes = {p["categoria_id"]: p for p in api("GET", "/presupuestos", params={"mes": mes})}
+        except ErrorAPI as e:
+            flash(str(e), "danger")
+            categorias, existentes = [], {}
+        filas = [{"categoria": c, "presupuesto": existentes.get(c["id"])} for c in categorias]
+        return render_template("presupuestos.html", filas=filas, mes=mes)
+
+    # ---------- CU-06 Ver panel financiero ----------
     @app.route("/panel")
     @login_required
-    def proximamente():
-        return render_template("proximamente.html")
+    def panel():
+        mes = request.args.get("mes") or date.today().strftime("%Y-%m")
+        try:
+            datos = api("GET", "/resumen", params={"mes": mes})
+        except ErrorAPI as e:
+            flash(str(e), "danger")
+            datos = {"ingresos": 0, "gastos": 0, "balance": 0, "gastos_por_categoria": [], "presupuestos": []}
+        return render_template("panel.html", d=datos, mes=mes)
 
     @app.errorhandler(404)
     def no_encontrado(_):
